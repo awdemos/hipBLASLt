@@ -62,3 +62,7 @@ make install
 - A full ROCm stack (hipcc, rocblas, etc.) is required to build.
 - Some kernels are architecture-specific; unsupported GPUs may fall back to reference paths.
 - `install.sh` downloads/builds dependencies on first run; subsequent runs are much faster.
+
+## CI policy
+
+Never use GitHub Actions in this project. Do not create or commit `.github/workflows/` files, ever. If automation is needed, run it locally.
