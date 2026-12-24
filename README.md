@@ -1,20 +1,13 @@
 # hipBLASLt
 
 > [!CAUTION]
-> The hipBLASLt repository is retired, please use the [ROCm/rocm-libraries](https://github.com/ROCm/rocm-libraries) repository
->
-hipBLASLt is a library that provides general matrix-matrix operations. It has a flexible API that extends
-functionalities beyond a traditional BLAS library, such as adding flexibility to matrix data layouts, input
-types, compute types, and algorithmic implementations and heuristics.
+> This repository is retired. hipBLASLt now lives in the [ROCm/rocm-libraries](https://github.com/ROCm/rocm-libraries) repository, and this copy sits on the `develop_deprecated` branch. Use rocm-libraries for current code, issues, and pull requests. Everything below describes the state of this archived tree and is kept for reference only.
 
-> [!NOTE]
-> The published hipBLASLt documentation is available at [hipBLASLt](https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/index.html) in an organized, easy-to-read format, with search and a table of contents. The documentation source files reside in the hipBLASLt/docs folder of this repository. As with all ROCm projects, the documentation is open source. For more information, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
+hipBLASLt is a library of general matrix-matrix operations for AMD GPUs, written in the HIP programming language. It goes beyond a traditional BLAS (Basic Linear Algebra Subprograms) library: matrix data layouts, input types, compute types, and algorithm selection and heuristics can all be set through the API.
 
-hipBLASLt uses the HIP programming language with an underlying optimized generator as its backend
-kernel provider.
+## What it does
 
-After you specify a set of options for a matrix-matrix operation, you can reuse these for different
-inputs. The general matrix-multiply (GEMM) operation is performed by the `hipblasLtMatmul` API.
+You configure a matrix-matrix operation once and then reuse that configuration with different inputs. The general matrix-multiply (GEMM) operation is performed by the `hipblasLtMatmul` API.
 
 The equation is:
 
@@ -22,11 +15,7 @@ The equation is:
 D = Activation(alpha \cdot op(A) \cdot op(B) + beta \cdot op(C) + bias)
 ```
 
-Where *op( )* refers to in-place operations, such as transpose and non-transpose, and *alpha* and
-*beta* are scalars.
-
-The activation function supports GELU, ReLU, and Swish (SiLU). the bias vector matches matrix D rows and
-broadcasts to all D columns.
+Here *op( )* refers to in-place operations such as transpose and non-transpose, and *alpha* and *beta* are scalars. The activation function supports GELU, ReLU, and Swish (also called SiLU). The bias vector matches the rows of matrix D and broadcasts across all D columns.
 
 For the supported data types, see
 [Supported data types](https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/data-type-support.html).
@@ -34,28 +23,15 @@ For the supported data types, see
 ## Documentation
 
 Full documentation for hipBLASLt is available at
-[rocm.docs.amd.com/projects/hipBLASLt](https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/index.html).
+[rocm.docs.amd.com/projects/hipBLASLt](https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/index.html). The documentation source files are in the `docs` folder of this repository, and, as with all ROCm projects, they are open source. For more information, see [Contribute to ROCm documentation](https://rocm.docs.amd.com/en/latest/contribute/contributing.html).
 
-Run the steps below to build documentation locally.
-
-```bash
-cd docs
-
-pip3 install -r sphinx/requirements.txt
-
-python3 -m sphinx -T -E -b html -d _build/doctrees -D language=en . _build/html
-```
-
-Alternatively, build with CMake:
+To build the documentation locally, configure the repository with CMake and turn the docs option on:
 
 ```bash
-cmake -DBUILD_DOCS=ON ...
+cmake -S . -B build -DBUILD_DOCS=ON
 ```
-
 
 ## Requirements
-
-To install hipBLASLt, you must meet the following requirements:
 
 Required hardware:
 
@@ -63,7 +39,9 @@ Required hardware:
 * gfx94x card
 * gfx110x card
 
-Required software:
+These are AMD GPU target identifiers.
+
+Required software, all of which must be installed before you run the build script:
 
 * Git
 * CMake 3.16.8 or later
@@ -75,19 +53,16 @@ Required software:
 
 ## Build and install
 
-You can build hipBLASLt using the `install.sh` script:
+Install ROCm and the dependencies listed above first, then build hipBLASLt with the `install.sh` script at the top of the repository:
 
 ```bash
-# Clone hipBLASLt using git
-git clone https://github.com/ROCmSoftwarePlatform/hipBLASLt
-
-# Go to hipBLASLt directory
+# Go to the hipBLASLt directory
 cd hipBLASLt
 
-# Run requirements.txt in folder tensilelite
+# Install the Python requirements used by tensilelite
 python3 -m pip install -r tensilelite/requirements.txt
 
-# Run install.sh script
+# Run install.sh
 # Command line options:
 #   -h|--help         - prints help message
 #   -i|--install      - install after build
@@ -101,8 +76,7 @@ python3 -m pip install -r tensilelite/requirements.txt
 
 ## Unit tests
 
-All unit tests are located in `build/release/clients/staging/`. To build these tests, you must build
-hipBLASLt with `--clients`.
+All unit tests are located in `build/release/clients/staging/`. To build these tests, you must build hipBLASLt with `--clients`.
 
 You can find more information at the following links:
 
@@ -110,17 +84,18 @@ You can find more information at the following links:
 * [hipblaslt-bench](clients/benchmarks/README.md)
 
 ## TensileLite Host Library Tests
-To build and run TensileLite Host Library Tests, use the following commands:
-``` 
- cd tensilelite && mkdir build && cd build
- cmake -DTENSILE_DISABLE_CTEST=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo  -DCMAKE_CXX_COMPILER=/opt/rocm/bin/amdclang++ -DTensile_ROOT=$(pwd)/../Tensile ../HostLibraryTests
- make -j
- ./TensileTests 
+
+TensileLite is the kernel generator component that ships with hipBLASLt. To build and run the TensileLite Host Library Tests:
+
+```bash
+cd tensilelite && mkdir build && cd build
+cmake -DTENSILE_DISABLE_CTEST=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_CXX_COMPILER=/opt/rocm/bin/amdclang++ -DTensile_ROOT=$(pwd)/../Tensile ../HostLibraryTests
+make -j
+./TensileTests
 ```
+
+The compiler path above is the default ROCm install location; adjust `-DCMAKE_CXX_COMPILER` and `-DTensile_ROOT` to match your own setup.
 
 ## Contribute
 
-If you want to submit an issue, you can do so on
-[GitHub](https://github.com/ROCmSoftwarePlatform/hipBLASLt/issues).
-
-To contribute to our repository, you can create a GitHub pull request.
+This repository is archived, so issues and pull requests are not accepted here. Report problems and contribute changes in the [ROCm/rocm-libraries](https://github.com/ROCm/rocm-libraries) repository.
